@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>Ritika TrendZone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:Arial, sans-serif;background:#f5f5f5;color:#333;}
+
+    /* TOP BAR */
+    .topbar{
+      position:fixed;top:0;left:0;right:0;height:60px;
+      background:#fff;display:flex;align-items:center;
+      justify-content:space-between;padding:0 14px;
+      box-shadow:0 2px 4px rgba(0,0,0,.08);z-index:1001;
+    }
+    .brand{display:flex;align-items:center;gap:10px;}
+    .brand-logo{
+      width:50px;
+      height:50px;
+      border-radius:8px;
+      object-fit:cover;
+    }
+    .brand-name{
+      font-weight:bold;
+      font-size:26px;
+      color:#e0b04a;
+    }
+    .hamburger{
+      width:28px;height:22px;
+      display:flex;flex-direction:column;
+      justify-content:space-between;cursor:pointer;
+    }
+    .hamburger span{
+      height:3px;border-radius:2px;background:#333;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      position:fixed;top:60px;left:0;width:260px;
+      height:calc(100vh - 60px);background:#fff;
+      box-shadow:2px 0 6px rgba(0,0,0,.1);
+      overflow-y:auto;transform:translateX(-100%);
+      transition:transform .3s ease;z-index:1000;
+    }
+    .sidebar.open{transform:translateX(0);}
+    .menu{list-style:none;}
+    .menu li a,.menu li button{
+      width:100%;padding:10px 18px;display:flex;
+      justify-content:space-between;align-items:center;
+      border:none;background:none;font-size:14px;
+      text-align:left;cursor:pointer;color:#333;
+      text-decoration:none;
+    }
+    .menu li a.active{color:#e53935;font-weight:bold;}
+    .menu li button span.label{flex:1;text-align:left;}
+    .arrow{font-size:10px;margin-left:8px;}
+    .submenu{
+      max-height:0;overflow:hidden;list-style:none;
+      transition:max-height .25s ease;
+      background:#fafafa;border-left:3px solid #ffe0e0;
+    }
+    .submenu.open{max-height:500px;}
+    .submenu li a{padding:8px 30px;font-size:13px;}
+
+    .overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.3);
+      opacity:0;visibility:hidden;transition:all .25s ease;
+      z-index:999;
+    }
+    .overlay.show{opacity:1;visibility:visible;}
+
+    /* MAIN CONTENT */
+    .content{padding:78px 16px 32px;}
+    .card{
+      background:#fff;padding:16px;border-radius:8px;
+      margin-bottom:16px;box-shadow:0 2px 4px rgba(0,0,0,.06);
+    }
+    .card h2{margin-bottom:8px;font-size:18px;}
+    .card p{font-size:14px;line-height:1.5;margin-bottom:6px;}
+    .list{margin-left:18px;font-size:14px;}
+    .list li{margin-bottom:4px;}
+
+    /* BIG SLIDER */
+    .hero-slider{
+      position:relative;border-radius:10px;overflow:hidden;
+      height:220px;margin-bottom:18px;
+      box-shadow:0 2px 6px rgba(0,0,0,.12);
+    }
+    .slide{
+      position:absolute;inset:0;padding:18px 14px 18px 14px;
+      display:flex;flex-direction:column;
+      justify-content:flex-end;color:#fff;
+      transition:opacity .6s ease;opacity:0;
+    }
+    .slide.active{opacity:1;}
+    .slide-1{background:linear-gradient(120deg,#ff7043,#ffb300);}
+    .slide-2{background:#8b0000;} /* lipstick red background */
+    .slide-3{background:linear-gradient(120deg,#1976d2,#26c6da);}
+    .slide-4{background:linear-gradient(120deg,#00bfa5,#1de9b6);}
+    .slide-5{background:linear-gradient(120deg,#d81b60,#ff8a80);}
+    .slide-6{background:linear-gradient(120deg,#5e35b1,#7e57c2);}
+    .slide-7{background:linear-gradient(120deg,#00838f,#00acc1);}
+    .slide-8{background:linear-gradient(120deg,#6d4c41,#8d6e63);}
+    .slide-9{background:linear-gradient(120deg,#c0ca33,#d4e157);}
+    .slide-10{background:linear-gradient(120deg,#546e7a,#90a4ae);}
+    .slide-title{font-size:20px;font-weight:bold;margin-bottom:6px;}
+    .slide-text{font-size:14px;}
+
+    .slide-img{
+      position:absolute;
+      top:10px;
+      left:10px;
+      right:10px;
+      bottom:70px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .slide-img img{
+      max-width:100%;
+      max-height:100%;
+      object-fit:cover;
+      border-radius:6px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .dots{
+      position:absolute;bottom:10px;left:50%;
+      transform:translateX(-50%);display:flex;gap:4px;flex-wrap:wrap;
+      justify-content:center;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:rgba(255,255,255,.5);cursor:pointer;
+    }
+    .dot.active{background:#fff;}
+
+    @media(min-width:768px){
+      .hero-slider{height:260px;}
+    }
+    @media(min-width:992px){
+      .hamburger{display:none;}
+      .sidebar{transform:translateX(0);top:0;height:100vh;}
+      .topbar{left:260px;}
+      .content{margin-left:260px;padding-top:78px;}
+      .overlay{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <!-- logo file ko same folder me 1000187923.jpg naam se rakho -->
+    <img src="1000187923.jpg" alt="Ritika TrendZone Logo" class="brand-logo">
+    <div class="brand-name">Ritika TrendZone</div>
+  </div>
+  <div class="hamburger" id="hambtn">
+    <span></span><span></span><span></span>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <ul class="menu">
+    <li><a href="#home" class="active">Home</a></li>
+
+    <!-- COSMETICS -->
+    <li>
+      <button type="button" class="dropdown">
+        <span class="label">Cosmetics</span><span class="arrow">&#9662;</span>
+      </button>
+      <ul class="submenu">
+        <li><a href="#cos-lip">Lipstick</a></li>
+        <li><a href="#cos-nail">Nail Polish</a></li>
+        <li><a href="#cos-spray">Body Spray / Deo</a></li>
+        <li><a href="#cos-moist">Moisturizer &amp; Cream</a></li>
+        <li><a href="#cos-face">Facewash &amp; Face Care</a></li>
+        <li><a href="#cos-compact">Compact &amp; Base</a></li>
+        <li><a href="#cos-eye">Eye Makeup</a></li>
+        <li><a href="#cos-hair">Hair Care</a></li>
+        <li><a href="#cos-bridal">Bridal Kits</a></li>
+        <li><a href="#cos-accessory">Accessories &amp; Payal</a></li>
+      </ul>
+    </li>
+
+    <!-- GARMENTS -->
+    <li>
+      <button type="button" class="dropdown">
+        <span class="label">Garments</span><span class="arrow">&#9662;</span>
+      </button>
+      <ul class="submenu">
+        <li><a href="#gar-mens">Mens Wear</a></li>
+        <li><a href="#gar-kids">Kids Wear</a></li>
+        <li><a href="#gar-bottom">Women Bottom Wear</a></li>
+      </ul>
+    </li>
+
+    <!-- ACCESSORIES -->
+    <li>
+      <button type="button" class="dropdown">
+        <span class="label">Accessories</span><span class="arrow">&#9662;</span>
+      </button>
+      <ul class="submenu">
+        <li><a href="#acc-belt">Belts</a></li>
+        <li><a href="#acc-wallet">Wallets</a></li>
+        <li><a href="#acc-shoes">Shoes</a></li>
+      </ul>
+    </li>
+
+    <!-- NEW ARRIVALS -->
+    <li>
+      <button type="button" class="dropdown">
+        <span class="label">New Arrivals</span><span class="arrow">&#9662;</span>
+      </button>
+      <ul class="submenu">
+        <li><a href="#new-cos">New in Cosmetics</a></li>
+        <li><a href="#new-gar">New in Garments</a></li>
+        <li><a href="#new-acc">New Accessories</a></li>
+      </ul>
+    </li>
+
+    <!-- ABOUT + CONTACT -->
+    <li><a href="#about">About &amp; Contact</a></li>
+  </ul>
+</nav>
+
+<div class="overlay" id="overlay"></div>
+
+<main class="content">
+
+  <!-- HOME + 10 SLIDE SLIDER -->
+  <section id="home">
+    <div class="hero-slider">
+      <div class="slide slide-1 active">
+        <div class="slide-title">Family Fashion &amp; Cosmetics</div>
+        <div class="slide-text">Ek hi jagah garments, cosmetics aur accessories ka full collection.</div>
+      </div>
+
+      <!-- Lipstick slide with image -->
+      <div class="slide slide-2">
+        <div class="slide-img">
+          <!-- lipstick image file ko same folder me 1000187977.jpg naam se rakho -->
+          <img src="1000187977.jpg" alt="Lipstick Collection">
+        </div>
+        <div class="slide-title">Lipstick Collection</div>
+        <div class="slide-text">Daily wear se bridal tak multiple rich shades available.</div>
+      </div>
+
+      <div class="slide slide-3">
+        <div class="slide-title">Nail Polish Range</div>
+        <div class="slide-text">Trendy colours, glitter &amp; nail care products.</div>
+      </div>
+      <div class="slide slide-4">
+        <div class="slide-title">Body Spray &amp; Deo</div>
+        <div class="slide-text">Long‑lasting fragrance for men &amp; women.</div>
+      </div>
+      <div class="slide slide-5">
+        <div class="slide-title">Moisturizer &amp; Face Care</div>
+        <div class="slide-text">Soft skin ke liye creams, facewash &amp; face packs.</div>
+      </div>
+      <div class="slide slide-6">
+        <div class="slide-title">Mens Wear</div>
+        <div class="slide-text">Shirts, t‑shirts, jeans &amp; winter wear.</div>
+      </div>
+      <div class="slide slide-7">
+        <div class="slide-title">Kids Wear</div>
+        <div class="slide-text">Frocks, sets, jackets – cute &amp; comfortable styles.</div>
+      </div>
+      <div class="slide slide-8">
+        <div class="slide-title">Women Bottom Wear</div>
+        <div class="slide-text">Leggings, palazzo, jeans &amp; jeggings.</div>
+      </div>
+      <div class="slide slide-9">
+        <div class="slide-title">Belts, Wallets &amp; Shoes</div>
+        <div class="slide-text">Daily use + gifting ke liye stylish options.</div>
+      </div>
+      <div class="slide slide-10">
+        <div class="slide-title">Visit Ritika TrendZone</div>
+        <div class="slide-text">Kukurha, Indal sir ke coaching ke samne · Daily 10 AM – 9 PM.</div>
+      </div>
+
+      <div class="dots">
+        <div class="dot active" data-i="0"></div>
+        <div class="dot" data-i="1"></div>
+        <div class="dot" data-i="2"></div>
+        <div class="dot" data-i="3"></div>
+        <div class="dot" data-i="4"></div>
+        <div class="dot" data-i="5"></div>
+        <div class="dot" data-i="6"></div>
+        <div class="dot" data-i="7"></div>
+        <div class="dot" data-i="8"></div>
+        <div class="dot" data-i="9"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Welcome to Ritika TrendZone</h2>
+      <p>Yahan par family ke har member ke liye garments, cosmetics, accessories aur bridal items ka carefully selected stock rakha jata hai.</p>
+    </div>
+  </section>
+
+  <!-- COSMETICS DETAIL SECTIONS -->
+  <section id="cos-lip" class="card">
+    <h2>Lipstick</h2>
+    <ul class="list">
+      <li>Matte &amp; glossy lipstick shades</li>
+      <li>Liquid lipstick &amp; lip crayon</li>
+      <li>Lip balm &amp; lip gloss</li>
+    </ul>
+  </section>
+
+  <section id="cos-nail" class="card">
+    <h2>Nail Polish</h2>
+    <ul class="list">
+      <li>Colourful nail polish range</li>
+      <li>Top coat, base coat</li>
+      <li>Nail paint remover &amp; nail art items</li>
+    </ul>
+  </section>
+
+  <section id="cos-spray" class="card">
+    <h2>Body Spray / Deo</h2>
+    <ul class="list">
+      <li>Men &amp; women deodorant</li>
+      <li>Body spray &amp; perfumes</li>
+      <li>Gift combo packs</li>
+    </ul>
+  </section>
+
+  <section id="cos-moist" class="card">
+    <h2>Moisturizer &amp; Cream</h2>
+    <ul class="list">
+      <li>Day &amp; night cream</li>
+      <li>Body lotion &amp; cold cream</li>
+      <li>Hand &amp; foot cream</li>
+    </ul>
+  </section>
+
+  <section id="cos-face" class="card">
+    <h2>Facewash &amp; Face Care</h2>
+    <ul class="list">
+      <li>Facewash &amp; scrub</li>
+      <li>Face pack, sheet mask</li>
+      <li>Tan removal &amp; glow facial kits</li>
+    </ul>
+  </section>
+
+  <section id="cos-compact" class="card">
+    <h2>Compact &amp; Base</h2>
+    <ul class="list">
+      <li>Compact powder, loose powder</li>
+      <li>Foundation, BB/CC cream</li>
+      <li>Makeup fixer spray</li>
+    </ul>
+  </section>
+
+  <section id="cos-eye" class="card">
+    <h2>Eye Makeup</h2>
+    <ul class="list">
+      <li>Kajal, eyeliner &amp; mascara</li>
+      <li>Eye shadow palette</li>
+      <li>Eyebrow pencil &amp; accessories</li>
+    </ul>
+  </section>
+
+  <section id="cos-hair" class="card">
+    <h2>Hair Care</h2>
+    <ul class="list">
+      <li>Shampoo &amp; conditioner</li>
+      <li>Hair oil, serum</li>
+      <li>Hair colour &amp; styling products</li>
+    </ul>
+  </section>
+
+  <section id="cos-bridal" class="card">
+    <h2>Bridal Kits</h2>
+    <ul class="list">
+      <li>Full bridal makeup kits</li>
+      <li>Skincare + makeup combo packs</li>
+      <li>Ready gift hampers</li>
+    </ul>
+  </section>
+
+  <section id="cos-accessory" class="card">
+    <h2>Cosmetic Accessories &amp; Payal</h2>
+    <ul class="list">
+      <li>Brush sets, sponge, puffs</li>
+      <li>Beauty tools (tweezers, curlers etc.)</li>
+      <li>Payal &amp; small fashion jewellery</li>
+    </ul>
+  </section>
+
+  <!-- GARMENTS -->
+  <section id="gar-mens" class="card">
+    <h2>Mens Wear</h2>
+    <p>Shirts, t‑shirts, trousers, jeans aur winter wear ka regular stock.</p>
+  </section>
+
+  <section id="gar-kids" class="card">
+    <h2>Kids Wear</h2>
+    <p>Newborn se teens tak frocks, sets, t‑shirts, jeans aur jackets.</p>
+  </section>
+
+  <section id="gar-bottom" class="card">
+    <h2>Women Bottom Wear</h2>
+    <p>Leggings, palazzo, jeggings, jeans aur daily wear bottoms.</p>
+  </section>
+
+  <!-- ACCESSORIES -->
+  <section id="acc-belt" class="card">
+    <h2>Belts</h2>
+    <p>Mens &amp; ladies ke formal, casual aur school belts.</p>
+  </section>
+
+  <section id="acc-wallet" class="card">
+    <h2>Wallets</h2>
+    <p>Gents wallets, ladies clutch aur small purses gifting ke liye.</p>
+  </section>
+
+  <section id="acc-shoes" class="card">
+    <h2>Shoes</h2>
+    <p>Chappal, sandals, casual shoes aur basic party footwear.</p>
+  </section>
+
+  <!-- NEW ARRIVALS -->
+  <section id="new-cos" class="card">
+    <h2>New in Cosmetics</h2>
+    <p>Latest lipstick shades, seasonal skincare aur nayi perfume launches.</p>
+  </section>
+
+  <section id="new-gar" class="card">
+    <h2>New in Garments</h2>
+    <p>Fresh designs mens &amp; kids wear me har week update hote rehte hain.</p>
+  </section>
+
+  <section id="new-acc" class="card">
+    <h2>New Accessories</h2>
+    <p>Naye belts, wallets, shoes aur gifting combo packs ka display.</p>
+  </section>
+
+  <!-- ABOUT + CONTACT -->
+  <section id="about" class="card">
+    <h2>About &amp; Contact</h2>
+    <p>Ritika TrendZone, Kukurha me Indal sir ke coaching ke samne sthit ek family fashion &amp; cosmetics store hai jahan har age group ke liye kapde, cosmetics aur accessories milte hain.</p>
+    <p>Timing: Roz 10:00 AM – 9:00 PM · Phone: 9546243970 · Email: ritikatrendzone@gmail.com.</p>
+  </section>
+
+</main>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const hambtn  = document.getElementById('hambtn');
+  const overlay = document.getElementById('overlay');
+  const drops   = document.querySelectorAll('.dropdown');
+
+  function toggleMenu(){
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  }
+  hambtn.addEventListener('click', toggleMenu);
+  overlay.addEventListener('click', toggleMenu);
+
+  drops.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const submenu = btn.nextElementSibling;
+      submenu.classList.toggle('open');
+    });
+  });
+
+  window.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && sidebar.classList.contains('open')){
+      toggleMenu();
+    }
+  });
+
+  // 10‑slide auto slider
+  const slides = document.querySelectorAll('.slide');
+  const dots   = document.querySelectorAll('.dot');
+  let sIndex = 0;
+
+  function showSlide(i){
+    slides.forEach(s=>s.classList.remove('active'));
+    dots.forEach(d=>d.classList.remove('active'));
+    sIndex = i;
+    slides[i].classList.add('active');
+    dots[i].classList.add('active');
+  }
+
+  dots.forEach(dot=>{
+    dot.addEventListener('click', ()=>{
+      const i = parseInt(dot.dataset.i);
+      showSlide(i);
+    });
+  });
+
+  setInterval(()=>{
+    let next = (sIndex + 1) % slides.length;
+    showSlide(next);
+  }, 4000);
+</script>
+
+</body>
+</html>
